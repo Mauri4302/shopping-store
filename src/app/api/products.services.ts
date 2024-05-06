@@ -1,11 +1,13 @@
 import { HttpClient } from "@angular/common/http";
-import { inject, Injectable, signal } from "@angular/core";
+import { EnvironmentInjector, inject, Injectable, runInInjectionContext, signal } from "@angular/core";
 import { environment } from "@envs/environment";
 import { Product } from "@shared/models/product.interface";
 import { tap } from "rxjs";
+import { toSignal } from '@angular/core/rxjs-interop';
 
 // Como es un servicio tiene que ser injectable
 @Injectable({providedIn:'root'})
+
 export class ProductsService{
 // AQUI IRAN LOS METODOS QUE COMSUMIRAN LA API
 // getProducts
@@ -17,6 +19,9 @@ export class ProductsService{
     private readonly _http = inject(HttpClient);
     // AHORA NECESITAMOS EL ENDPOINT QUE NECESITAMOS CONSULTAR
     private readonly _endPoint = environment.apiURL;
+
+    // Vamos a crear un variable que nos permitira obtener el contexto y solo sera de lectura
+    private readonly _injector = inject(EnvironmentInjector);
 
     // NECESITAMOS EL CONSTRUCTOR PARA EJECUTAR NUESTROS SERVICIOS
     constructor(){
@@ -38,8 +43,20 @@ export class ProductsService{
     //     .subscribe()
     // }
 
+    // Este metodo devuelve un observable pero ahora ocupamos que nos devuelva un signal
+    // public getProductById(id: number){
+    //    return  this._http.get<Product[]>(`${this._endPoint}/products/${id}`);
+    // }
+    
+    // Este es le metodo refactorizado
     public getProductById(id: number){
-       return  this._http.get<Product[]>(`${this._endPoint}/products/${id}`);
+    //    const product$ = this._http.get<Product>(`${this._endPoint}/products/${id}`);
+    //    return toSignal(product$);
+        // Aca vamos hacer la injeccion del contexto
+        // Vamos a devolver implicitamente el signal
+      return  runInInjectionContext(this._injector, ()=> 
+      toSignal<Product>(this._http.get<Product>(`${this._endPoint}/products/${id}`))
+      );
     }
 
 }
