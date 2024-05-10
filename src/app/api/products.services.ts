@@ -2,7 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { EnvironmentInjector, inject, Injectable, runInInjectionContext, signal } from "@angular/core";
 import { environment } from "@envs/environment";
 import { Product } from "@shared/models/product.interface";
-import { tap } from "rxjs";
+import { map, tap } from "rxjs";
 import { toSignal } from '@angular/core/rxjs-interop';
 
 // Como es un servicio tiene que ser injectable
@@ -29,10 +29,20 @@ export class ProductsService{
     }
     // AHORA VAMOS A COMENZAR A CREAR NUESTROS METODOS
 
+    // public getProducts(): void{
+    //     this._http.get<Product[]>(`${this._endPoint}/products/?sort=desc`)
+    //     .pipe(
+    //         tap((data:Product[]) => this.products.set(data)))
+    //     .subscribe()
+    // }
+
+    // METODO MODIFICADO PARA QUE FUNCIONE COMO INTERMEDIARIO PARA CAPTURAR LA CANTIDAD
+
     public getProducts(): void{
         this._http.get<Product[]>(`${this._endPoint}/products/?sort=desc`)
         .pipe(
-            tap((data:Product[]) => this.products.set(data)))
+            map((products: Product[])=> products.map((product:Product)=> ({...product, quantity:1}))),
+            tap((products:Product[]) => this.products.set(products)))
         .subscribe()
     }
     

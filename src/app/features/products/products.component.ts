@@ -1,12 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { ProductsService } from '@api/products.services';
 import { CardComponent } from './card/card.component';
+import { Product } from '@shared/models/product.interface';
 
 @Component({
   selector: 'app-products',
   standalone: true,
   imports: [ CardComponent],
-  // templateUrl: './products.component.html',
+// templateUrl: './products.component.html',
   styleUrl: './products.component.scss',
   template:`
   
@@ -15,7 +16,7 @@ import { CardComponent } from './card/card.component';
         <div class="flex flex-wrap -m-4">
             @for(product of products(); track $index){
 
-                <app-card class="w-full p-4 lg:w-1/4 md:1/2" [product]="product" />
+                <app-card (addToCartEvent)="onAddToCart($event)" class="w-full p-4 lg:w-1/4 md:1/2" [product]="product" />
             }
         </div>
     </div>
@@ -25,4 +26,8 @@ import { CardComponent } from './card/card.component';
 export default class ProductsComponent {
   private readonly productSvc = inject(ProductsService);
   products = this.productSvc.products;
+
+  onAddToCart(product:Product):void{
+
+  }
 }

@@ -1,12 +1,17 @@
-import { Component } from '@angular/core';
+import { CurrencyPipe, NgClass } from '@angular/common';
+import { Component, signal, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { CartStore } from '@shared/store/shopping-cart.store';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [],
-  templateUrl: './header.component.html',
+  imports: [RouterLink, NgClass, CurrencyPipe],
+templateUrl: './header.component.html',
   styleUrl: './header.component.scss'
 })
 export class HeaderComponent {
 
+  showCart = signal<boolean>(false);
+  cartStore = inject(CartStore);
 }
