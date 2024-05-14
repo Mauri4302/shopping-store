@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ProductsService } from '@api/products.services';
 import { CardComponent } from './card/card.component';
 import { Product } from '@shared/models/product.interface';
+import { CartStore } from '@shared/store/shopping-cart.store';
 
 @Component({
   selector: 'app-products',
@@ -27,7 +28,9 @@ export default class ProductsComponent {
   private readonly productSvc = inject(ProductsService);
   products = this.productSvc.products;
 
-  onAddToCart(product:Product):void{
-
+  cartStore = inject(CartStore);
+  
+  onAddToCart(product:Product): void {
+    this.cartStore.addToCart(product);
   }
 }

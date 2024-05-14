@@ -21,15 +21,16 @@
                 <span class="absolute right-0 px-1 text-lg font-bold text-white -top-1">{{ cartStore.productsCount() }}</span>
                   
               </a>
-              @if(showCart()){
+              <!-- VALIDAMOS QUE EL SHOWCART SEA TRUE Y QUE HAYA PRODUCTOS EN EL CARRITO -->
+              @if(showCart() && cartStore.productsCount()){
 
-              <div [ngClass]="{'show-cart-animation': showcart()}"
+              <div [ngClass]="{'show-cart-animation': showCart()}"
               class="absolute right-0 z-30 w-48 p-2 mt-2 text-white rounded-sm bg-slate-400">
               @for(product of cartStore.products(); track $index){
 
                 <div class="flex items-center justify-between">
                   <span>
-                    {{ prodcut.quantity }} - {{ product.title }}
+                    {{ product.quantity }} {{ product.title | slice: 0:10 }} {{product.subTotal || product.price | currency}}
                   </span>
                 </div>
               }

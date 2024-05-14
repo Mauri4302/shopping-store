@@ -31,8 +31,17 @@ export const CartStore = signalStore(
     // aca vamos a crear varios metodos uno para añadir al carrito, otro para vaciar el carrito, otro para eliminar un producto del carrtito
     withMethods(({products, ...store})=>({
         addToCart(product: Product){
-            // UTILIZAMOS UN SPREAD OPERATOR  DONDE RECIBIMOS LOS PRODUCTO Y AGREGAMOS EL NUEVO
-            patchState(store, {products:[...products(), product]})
+            // VAMOS A CORREGIR QUE CUANDO SE AGREGUE EL MISMO PRODUCTO NO SE DUPLIQUE SINO QUE SE SUME AL PRODUCTO EXISTENTE
+            const isProductInCart = products().find((item:Product)=> item.id === product.id);
+            if (isProductInCart) {
+                isProductInCart.quantity++;
+                isProductInCart.subTotal = isProductInCart.quantity * isProductInCart.price;
+                patchState(store, {products:[...products()]});
+            }else{
+
+                // UTILIZAMOS UN SPREAD OPERATOR  DONDE RECIBIMOS LOS PRODUCTO Y AGREGAMOS EL NUEVO
+                patchState(store, {products:[...products(), product]});
+            }
         },
         removeFromCart(id:number){
             const updateProduct = products().filter(product => product.id !== id);
@@ -47,7 +56,7 @@ export const CartStore = signalStore(
 
     );
     function calculateTotalAmount(products:Product[]): number {
-        return products.reduce((acc, product)=> acc+product.price, 0);
+        return products.reduce((acc, product)=> acc+product.price * product.quantity, 0);
     }
     function calculateProductCount(products: Product[]): number {
         return products.reduce((acc, product)=> acc + product.quantity, 0);

@@ -6,6 +6,7 @@ import { Product } from '@shared/models/product.interface';
 import { signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { CartStore } from '@shared/store/shopping-cart.store';
 @Component({
   selector: 'app-details',
   standalone: true,
@@ -36,6 +37,8 @@ export default class DetailsComponent implements OnInit {
   // Vamos a utilizar una injeccion para poder inyectar codigo html en el html por medio del metodo generateSvgs()
   private readonly _sanitizer = inject(DomSanitizer);
 
+  cartStore = inject(CartStore);
+
 
   ngOnInit(): void {
     // Aca vamos a llamar a nuestro service que lo vamos a injectar antes.
@@ -43,7 +46,7 @@ export default class DetailsComponent implements OnInit {
   }
 
   onAddToCart(){
-
+    this.cartStore.addToCart(this.product() as Product);
   }
 
   generateSVG(index: number): SafeHtml{
